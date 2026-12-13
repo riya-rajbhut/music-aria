@@ -342,6 +342,9 @@ def main():
             W = E.weight()[:128].float().cpu().numpy()
         pitches = np.arange(21, 109)
         X_oct = np.stack([W[pitches[pitches % 12 == c]].mean(0) for c in range(12)])
+        safe = r["label"].replace(" ", "_").replace("(", "").replace(")", "")
+        np.save(os.path.join(args.out_dir, f"{safe}_pc.npy"), X_pc)
+        np.save(os.path.join(args.out_dir, f"{safe}_oct.npy"), X_oct)
         row = embedding_metrics(X_pc, X_oct, args.n_perm, args.seed)
         if args.with_keys:
             row.update(prediction_metrics(collect_model_stats(model, get_songs(bool(r["canon"])), dev, args.min_corr,
